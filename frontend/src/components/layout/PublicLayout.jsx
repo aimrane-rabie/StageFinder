@@ -1,7 +1,8 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
 import { BriefcaseBusiness, Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { roleHome } from "./ProtectedRoute.jsx";
 import { Logo } from "../ui/Logo.jsx";
 import { Button } from "../ui/Button.jsx";
 import { Avatar } from "../ui/Avatar.jsx";
@@ -40,13 +41,13 @@ const PublicNavbar = () => {
           {user ? (
             <>
               <Link
-                to={user.role === "student" ? "/student/dashboard" : "/company/dashboard"}
+                to={roleHome(user.role)}
                 className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
               >
                 <Avatar name={getDisplayName(user)} size="sm" />
                 {getDisplayName(user)}
               </Link>
-              <Button to={user.role === "student" ? "/student/dashboard" : "/company/dashboard"} size="sm">
+              <Button to={roleHome(user.role)} size="sm">
                 Dashboard
               </Button>
             </>
@@ -87,7 +88,7 @@ const PublicNavbar = () => {
             <div className="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-3">
               {user ? (
                 <Button
-                  to={user.role === "student" ? "/student/dashboard" : "/company/dashboard"}
+                  to={roleHome(user.role)}
                   onClick={() => setMenuOpen(false)}
                 >
                   Go to dashboard

@@ -1,6 +1,6 @@
 export const APPLICATION_STATUSES = ["sent", "viewed", "interview", "accepted", "rejected"];
 
-export const STATUS_META = {
+const STATUS_META = {
   sent: {
     label: "Sent",
     badge: "bg-slate-100 text-slate-700 ring-slate-200",
