@@ -1,140 +1,85 @@
-# StageFinder
+# Table des Matières
+- [Introduction](#introduction)
+- [Architecture technique du projet](#architecture-technique-du-projet)
+- [Prérequis](#prérequis)
+- [Installation et démarrage](#installation-et-démarrage)
+  - [Backend](#backend)
+  - [Frontend](#frontend)
+  - [Variables d'environnement principales](#variables-denvironnement-principales)
+- [Partie Backend](#partie-backend)
+  - [Modèle de données](#modèle-de-données)
+  - [Authentification et autorisation](#authentification-et-autorisation)
+  - [Offres de stage](#offres-de-stage)
+  - [Score de compatibilité](#score-de-compatibilité)
+  - [Candidatures](#candidatures)
+  - [Gestion des CV](#gestion-des-cv)
+  - [Messagerie, recommandations et tableaux de bord](#messagerie-recommandations-et-tableaux-de-bord)
+  - [Sécurité](#sécurité)
+- [Partie Front-end (React)](#partie-front-end-react)
+  - [Routage et protection des pages](#routage-et-protection-des-pages)
+  - [Communication avec l'API](#communication-avec-lapi)
+  - [Espace public](#espace-public)
+  - [Espace étudiant](#espace-étudiant)
+  - [Espace entreprise](#espace-entreprise)
+  - [Messagerie](#messagerie)
+- [Tests](#tests)
 
-StageFinder is a full-stack internship platform where students discover and apply to internships and companies publish offers, review applicants, and manage the hiring pipeline. The app includes transparent match scoring, application status tracking, and student-company messaging.
+# Introduction
 
-## Stack
+**StageFinder** est une application web full-stack de recherche de stages. Les étudiants découvrent des offres, postulent et suivent leurs candidatures. Les entreprises publient des offres, examinent les candidats et gèrent le processus de recrutement. L'application propose un score de compatibilité transparent, le suivi du statut des candidatures et une messagerie entre étudiants et entreprises.
 
-**Frontend**
-- React 19 + Vite
-- JavaScript (JSX)
-- Tailwind CSS
-- React Router
-- React Hook Form + Zod
-- TanStack Table
-- Recharts
-- Axios
+# Architecture technique du projet
 
-**Backend**
-- Node.js + Express 5
-- JavaScript ES Modules
-- MongoDB with Mongoose
-- JWT authentication + bcryptjs
-- Zod validation
-- Helmet, CORS, rate limiting
+![Architecture technique](captures/architecture.png)
 
-## Features
-
-**Public**
-- Marketing landing page with live internship previews
-- Internship search by text, city, skills, and duration with sorting and pagination
-- Internship details with transparent match breakdown for students
-- Student and company registration, login, and role-aware redirects
-- LinkedIn-style skill autocomplete backed by a shared catalog of 361 standardized skills
-- Responsive layouts and accessible UI states
-
-**Students**
-- Dashboard with application stats, profile completion, recent activity, and recommendations
-- Profile editing for name, city, skills, education, and a professional summary
-- Resume upload as PDF (5 MB max) with preview, replace, and remove
-- Password change with immediate token replacement
-- Recommendations scored by skills (70%), city (20%), and availability (10%)
-- Apply to open internships with an optional cover letter and duplicate protection
-- Every application stores an immutable snapshot of the resume attached at submission time
-- Application table with status filters, sorting, pagination, and match scores
-- Application details with match analysis, cover letter, and status timeline
-- Student-company messaging with conversation list, unread state, and polling
-- Search/browse internships with filters and pagination
-
-**Companies**
-- Dashboard with offer counts, application stats, pipeline chart, and latest applicants
-- Company profile editing, including the company name required before posting
-- Internship create, edit, close/reopen, and delete
-- Internship management table with search, status filter, sorting, and applicant counts
-- Applicant pipeline across all offers or scoped to one internship
-- Applicant details with profile, skills, resume preview/download, CV summary, cover letter, and match analysis
-- Enforced application status transitions
-- Messaging with applicants
-
-**Security**
-- Passwords hashed with bcryptjs and never serialized
-- JWT with issuer, audience, role, and password-change invalidation
-- Role-based route guards on the frontend and authorization middleware on the backend
-- Ownership checks for internships, applications, and conversations
-- ObjectId validation before database access
-- Duplicate application prevention with a unique database index
-- Rate limiting on authentication, resume upload, and write endpoints
-- Zod request validation and centralized error responses
-- PDF resume validation by file signature, size limits, sanitized filenames, and authenticated downloads
-- CORS restricted to configured client origins
-- Secrets kept in environment variables
-
-## Project Structure
+Le frontend React communique avec une API REST Express. En développement, Vite redirige les requêtes `/api` vers `http://localhost:5000`. Les données sont enregistrées dans MongoDB et les CV sont stockés en local ou sur un service compatible S3.
 
 ```
 StageFinder/
-├── backend/
-│   ├── config/            # environment and database connection
-│   ├── controllers/       # request handlers
-│   ├── middleware/        # auth, roles, validation, errors, rate limits
-│   ├── models/            # Mongoose schemas
-│   ├── routes/            # Express routers
-│   ├── services/          # matching, recommendations, status transitions, resume storage
-│   ├── tests/             # Node test runner integration tests
-│   ├── utils/             # serializers, tokens, query helpers
-│   ├── validators/        # Zod schemas
-│   ├── app.js             # Express app factory
-│   ├── server.js          # startup and graceful shutdown
-│   └── .env.example
-├── shared/
-│   └── skills.js          # canonical skill catalog, aliases, and search helpers
-├── frontend/
-│   ├── src/
-│   │   ├── api/           # centralized Axios client and resource modules
-│   │   ├── components/    # layouts, UI primitives, charts, dashboard pieces
-│   │   ├── context/       # auth and toast providers
-│   │   ├── hooks/         # data fetching hook
-│   │   ├── pages/         # public, student, company, shared pages
-│   │   ├── schemas/       # React Hook Form + Zod schemas
-│   │   ├── utils/         # formatting and constants
-│   │   ├── App.jsx        # routing
-│   │   ├── main.jsx       # entry point
-│   │   └── index.css      # Tailwind layers and shared classes
-│   ├── .env.example
-│   ├── index.html
-│   ├── tailwind.config.js
-│   └── vite.config.js
-└── README.md
+├── backend/     # API Express : config, controllers, middleware, models, routes, services, validators, tests
+├── frontend/    # Application React : api, components, context, hooks, pages, schemas, utils
+└── shared/      # Catalogue des compétences utilisé par le frontend et le backend
 ```
 
-## Getting Started
+# Prérequis
 
-### Prerequisites
+![JavaScript](https://img.shields.io/badge/JavaScript-yellow?style=for-the-badge&logo=javascript&logoColor=white)
+![React](https://img.shields.io/badge/React-blue?style=for-the-badge&logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-blueviolet?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-green?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-black?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-brightgreen?style=for-the-badge&logo=mongodb&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-orange?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
+![Axios](https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
 
-- Node.js 20 or newer
+- Node.js 20 ou plus récent
 - npm
-- MongoDB Atlas cluster or a local MongoDB instance
+- MongoDB (cluster Atlas ou instance locale)
 
-### 1. Backend setup
+# Installation et démarrage
+
+```bash
+git clone https://github.com/aimrane-rabie/StageFinder.git
+cd StageFinder
+```
+
+## Backend
 
 ```bash
 cd backend
 npm install
 cp .env.example .env
-```
-
-Fill in `MONGO_URI` and `JWT_SECRET` in `backend/.env`, then start the API:
-
-```bash
 npm run dev
 ```
 
-The API runs at `http://localhost:5000` by default. Verify it with:
+Avant de démarrer, renseignez `MONGO_URI` et `JWT_SECRET` dans `backend/.env`. L'API est disponible sur `http://localhost:5000` (vérification : `http://localhost:5000/api/health`).
 
-```bash
-curl http://localhost:5000/api/health
-```
+## Frontend
 
-### 2. Frontend setup
+Dans un second terminal, depuis la racine du projet :
 
 ```bash
 cd frontend
@@ -143,194 +88,259 @@ cp .env.example .env
 npm run dev
 ```
 
-The frontend runs at `http://localhost:5173`. In development, Vite proxies `/api` requests to `http://localhost:5000`.
+L'application est disponible sur `http://localhost:5173`.
 
-### 3. Create accounts
+## Variables d'environnement principales
 
-Open the app, register a student and a company account, then sign in as the company to publish an internship. Sign in as the student to browse, apply, and message.
+| Variable | Rôle | Valeur par défaut |
+| --- | --- | --- |
+| `PORT` | Port de l'API | `5000` |
+| `MONGO_URI` | Connexion à MongoDB (obligatoire) | aucune |
+| `JWT_SECRET` | Clé de signature des JWT (obligatoire) | aucune |
+| `JWT_EXPIRES_IN` | Durée de vie du jeton | `7d` |
+| `CLIENT_URL` | Origines autorisées par CORS | `http://localhost:5173` |
+| `STORAGE_DRIVER` | Stockage des CV : `local` ou `s3` | `local` |
+| `RESUME_MAX_MB` | Taille maximale d'un CV (Mo) | `5` |
+| `VITE_API_URL` | URL de l'API côté frontend | `/api` |
 
-Company accounts must have a company name before they can publish internships. Set it during registration or from the company profile page.
+Les variables `S3_*` nécessaires au stockage S3 sont listées dans `backend/.env.example`.
 
-## Environment Variables
+# Partie Backend
 
-### Backend (`backend/.env`)
+## Modèle de données
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `PORT` | No | `5000` | API port |
-| `MONGO_URI` | Yes | — | MongoDB connection string |
-| `JWT_SECRET` | Yes | — | Long random secret used to sign JWTs |
-| `JWT_EXPIRES_IN` | No | `7d` | Token lifetime |
-| `JWT_ISSUER` | No | `stagefinder` | JWT issuer claim |
-| `JWT_AUDIENCE` | No | `stagefinder-client` | JWT audience claim |
-| `CLIENT_URL` | No | `http://localhost:5173` | Allowed CORS origin(s), comma-separated |
-| `NODE_ENV` | No | `development` | Environment name |
-| `STORAGE_DRIVER` | No | `local` | Resume storage backend: `local` or `s3` |
-| `UPLOAD_DIR` | No | `uploads` | Local upload directory (used when `STORAGE_DRIVER=local`) |
-| `RESUME_MAX_MB` | No | `5` | Maximum resume file size in megabytes |
-| `S3_BUCKET` | When `s3` | — | S3/R2/MinIO bucket name |
-| `S3_REGION` | No | `auto` | Bucket region (`auto` works for Cloudflare R2) |
-| `S3_ENDPOINT` | No | — | Custom S3-compatible endpoint |
-| `S3_ACCESS_KEY_ID` | When `s3` | — | Access key |
-| `S3_SECRET_ACCESS_KEY` | When `s3` | — | Secret key |
-| `S3_FORCE_PATH_STYLE` | No | `true` | Set to `false` for virtual-hosted-style buckets |
+| Collection | Contenu |
+| --- | --- |
+| `User` | Étudiants et entreprises (rôle `student` ou `company`) |
+| `Internship` | Offres de stage (`open` ou `closed`) |
+| `Application` | Candidatures, score, historique des statuts, copie des informations du CV |
+| `Conversation` | Conversation entre deux participants |
+| `Message` | Messages et état de lecture |
 
-### Frontend (`frontend/.env`)
+## Authentification et autorisation
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `VITE_API_URL` | No | `/api` | API base URL. Keep `/api` to use the Vite proxy in development |
+L'API utilise des jetons **JWT** et des mots de passe hachés avec **bcryptjs**. Un jeton émis avant un changement de mot de passe est refusé. Le middleware `authorize` limite ensuite l'accès selon le rôle :
 
-## Scripts
+```js
+const authorize = (...allowedRoles) => (req, _res, next) => {
+  if (!req.user) {
+    return next(new AppError("Authentication required", 401));
+  }
 
-**Backend**
+  if (!allowedRoles.includes(req.user.role)) {
+    return next(new AppError("You do not have permission to perform this action", 403));
+  }
 
-```bash
-npm run dev    # nodemon development server
-npm start      # production server
-npm test       # integration tests against MongoDB
+  return next();
+};
 ```
 
-**Frontend**
+![Inscription](captures/register.png)
 
-```bash
-npm run dev      # Vite development server
-npm run build    # production build
-npm run preview  # preview the production build
+![Connexion](captures/login.png)
+
+## Offres de stage
+
+| Méthode | Route | Accès |
+| --- | --- | --- |
+| GET | `/api/internships` | Public |
+| GET | `/api/internships/:id` | Public |
+| POST | `/api/internships` | Entreprise |
+| GET | `/api/internships/mine` | Entreprise |
+| PATCH / DELETE | `/api/internships/:id` | Entreprise propriétaire |
+
+La suppression d'une offre supprime aussi ses candidatures.
+
+## Score de compatibilité
+
+Le score sur 100 combine les compétences (70 points), la ville (20 points) et la disponibilité de l'offre (10 points).
+
+```js
+  const skillRatio = requiredSkills.length > 0 ? matchedSkills.length / requiredSkills.length : 0;
+  const cityMatch = Boolean(
+    student.city &&
+      internship.city &&
+      normalizeSkill(student.city) === normalizeSkill(internship.city),
+  );
+  const isAvailable = internship.status === "open";
+  const skillPoints = Math.round(skillRatio * SKILL_WEIGHT);
+  const cityPoints = cityMatch ? CITY_WEIGHT : 0;
+  const availabilityPoints = isAvailable ? AVAILABILITY_WEIGHT : 0;
+  const percentage = Math.min(skillPoints + cityPoints + availabilityPoints, 100);
 ```
 
-## API Overview
+## Candidatures
 
-All responses use the shape:
+Chaque candidature suit des transitions de statut contrôlées. Un index unique empêche de postuler deux fois à la même offre.
 
-```json
-{
-  "success": true,
-  "message": "Optional message",
-  "data": {},
-  "errors": []
-}
+```js
+export const ALLOWED_TRANSITIONS = {
+  sent: ["viewed", "rejected"],
+  viewed: ["interview", "rejected"],
+  interview: ["accepted", "rejected"],
+  accepted: [],
+  rejected: [],
+};
 ```
 
-### Auth
+| Méthode | Route | Accès |
+| --- | --- | --- |
+| POST | `/api/applications` | Étudiant |
+| GET | `/api/applications/mine` | Étudiant |
+| GET | `/api/applications/company` | Entreprise |
+| GET | `/api/applications/internship/:internshipId` | Entreprise propriétaire |
+| GET | `/api/applications/:id` | Étudiant ou entreprise concernés |
+| GET | `/api/applications/:id/resume` | Étudiant ou entreprise concernés |
+| PATCH | `/api/applications/:id/status` | Entreprise propriétaire |
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| POST | `/api/auth/register` | Public | Register a student or company |
-| POST | `/api/auth/login` | Public | Log in and receive a JWT |
-| GET | `/api/auth/me` | Authenticated | Current user |
-| PATCH | `/api/auth/profile` | Authenticated | Update role-allowed profile fields |
-| POST | `/api/auth/profile/resume` | Student | Upload or replace a PDF resume (multipart field `resume`) |
-| GET | `/api/auth/profile/resume` | Student | Download the current resume |
-| DELETE | `/api/auth/profile/resume` | Student | Remove the current resume |
-| PATCH | `/api/auth/password` | Authenticated | Change password and receive a new token |
+## Gestion des CV
 
-### Internships
+Les CV sont au format PDF (5 Mo par défaut). Le serveur vérifie la signature du fichier, pas seulement son type déclaré :
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| GET | `/api/internships` | Public | List open internships with search, filters, sort, pagination |
-| GET | `/api/internships/:id` | Public/optional auth | Details plus student match and application state |
-| POST | `/api/internships` | Company | Create an internship |
-| GET | `/api/internships/mine` | Company | Company internships with filters and summary |
-| PATCH | `/api/internships/:id` | Company owner | Update an internship |
-| DELETE | `/api/internships/:id` | Company owner | Delete an internship and its applications |
+```js
+const PDF_HEADER = "%PDF-";
 
-### Applications
-
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| POST | `/api/applications` | Student | Apply to an open internship |
-| GET | `/api/applications/mine` | Student | Student applications with status counts |
-| GET | `/api/applications/:id` | Student owner or company owner | Application details |
-| GET | `/api/applications/:id/resume` | Student owner or company owner | Download the resume snapshot attached to the application |
-| GET | `/api/applications/internship/:internshipId` | Company owner | Applications for one internship |
-| GET | `/api/applications/company` | Company | Applications across company internships |
-| PATCH | `/api/applications/:id/status` | Company owner | Move an application to an allowed status |
-
-Allowed status transitions:
-
-```
-sent -> viewed | rejected
-viewed -> interview | rejected
-interview -> accepted | rejected
-accepted -> terminal
-rejected -> terminal
+const hasPdfSignature = (buffer) =>
+  Buffer.isBuffer(buffer) &&
+  buffer.length >= PDF_HEADER.length &&
+  buffer.subarray(0, PDF_HEADER.length).toString("ascii") === PDF_HEADER;
 ```
 
-### Conversations and Messages
+Chaque candidature conserve une copie (`resumeSnapshot`) des références du CV envoyé. Un remplacement ultérieur du CV ne modifie pas les candidatures déjà envoyées.
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| POST | `/api/conversations` | Authenticated | Start or retrieve a student-company conversation |
-| GET | `/api/conversations` | Authenticated | List conversations with unread counts |
-| GET | `/api/conversations/unread-count` | Authenticated | Total unread message count |
-| GET | `/api/conversations/:id/messages` | Participant | Messages in a conversation |
-| POST | `/api/conversations/:id/messages` | Participant | Send a message |
-| PATCH | `/api/conversations/:id/read` | Participant | Mark received messages as read |
+## Messagerie, recommandations et tableaux de bord
 
-### Recommendations and Dashboards
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| GET / POST | `/api/conversations` | Lister ou démarrer une conversation |
+| GET / POST | `/api/conversations/:id/messages` | Lire ou envoyer des messages |
+| GET | `/api/recommendations` | Offres classées par score pour l'étudiant |
+| GET | `/api/dashboard/student` | Tableau de bord étudiant |
+| GET | `/api/dashboard/company` | Tableau de bord entreprise |
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| GET | `/api/recommendations` | Student | Ranked open internships not yet applied to |
-| GET | `/api/dashboard/student` | Student | Student stats, recommendations, recent applications |
-| GET | `/api/dashboard/company` | Company | Company stats, applications per internship, recent applicants |
+## Sécurité
 
-## Standardized Skills
+- En-têtes HTTP sécurisés avec **Helmet**
+- **CORS** limité aux origines configurées
+- Limitation du nombre de requêtes sur l'authentification, l'envoi de CV et plusieurs écritures
+- Validation des données avec **Zod** et gestion centralisée des erreurs
+- Vérification du propriétaire pour les offres, candidatures et conversations
 
-Skills are not free text. `shared/skills.js` is the single source of truth for both applications and contains 361 canonical skills across software development, data and AI, design and UX, product and project management, marketing and sales, business and finance, engineering, languages, and soft skills.
+# Partie Front-end (React)
 
-- The frontend picker suggests skills as soon as the first letters are typed, supports keyboard navigation, and shows each result's category.
-- Common aliases are canonicalized, so `js`, `reactjs`, `nodejs`, `postgres`, and `mongo` become `JavaScript`, `React`, `Node.js`, `PostgreSQL`, and `MongoDB`.
-- Registration, profile updates, internship creation, and internship updates reject skills outside the catalog. Internship search also canonicalizes skill filters.
-- To extend the catalog, add the skill to the appropriate group in `shared/skills.js`; both backend validation and frontend suggestions update automatically.
+## Routage et protection des pages
 
-## Resume Files
+Les espaces `/student` et `/company` sont réservés au rôle correspondant :
 
-Students upload a single current resume as a PDF of up to 5 MB (`RESUME_MAX_MB`). The backend validates the file signature (`%PDF-`), not just the browser-provided MIME type, and stores the file under a generated key so client filenames never influence the storage path.
+```jsx
+export const ProtectedRoute = ({ allowedRoles }) => {
+  const { user, loading } = useAuth();
+  const location = useLocation();
 
-- `STORAGE_DRIVER=local` writes files under `UPLOAD_DIR` (default `backend/uploads`). Files are never served statically.
-- `STORAGE_DRIVER=s3` uses the bundled AWS SDK and works with Amazon S3, Cloudflare R2, MinIO, or any S3-compatible service.
-- Downloads require a valid JWT and pass an ownership check: a student can download their own resume, and a company can download resumes for applications to its own internships.
-- Submitting an application copies the resume metadata into `resumeSnapshot`. Replacing or deleting the profile resume later never changes what a company received.
-- If a student has no resume file, applying is still possible with a non-empty CV summary. A resume or summary is required.
-- The frontend fetches files as authenticated blobs for preview and download, so no public links are created.
+  if (loading) {
+    return <PageLoader label="Restoring your session" />;
+  }
 
-## Match Scoring
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
 
-Scores are calculated from the student profile and internship:
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to={roleHome(user.role)} replace />;
+  }
 
-- Required skills: up to 70 points, proportional to matched skills
-- City: 20 points for an exact case-insensitive city match
-- Availability: 10 points when the internship is open
+  return <Outlet />;
+};
+```
 
-The API returns the score, matched skills, missing skills, city match, score breakdown, and human-readable reasons. Updating an internship's required skills or city recalculates existing application scores.
+## Communication avec l'API
 
-## Testing
+Un intercepteur Axios ajoute le jeton à chaque requête :
 
-Backend integration tests use Node's built-in test runner and Supertest:
+```js
+api.interceptors.request.use((config) => {
+  const token = tokenStorage.get();
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
+```
+
+## Espace public
+
+- **Page d'accueil**
+
+![Page d'accueil](captures/accueil.png)
+
+- **Recherche d'offres avec filtres**
+
+![Liste des offres](captures/offres.png)
+
+## Espace étudiant
+
+- **Tableau de bord**
+
+![Tableau de bord étudiant](captures/etudiant-dashboard.png)
+
+- **Profil, compétences et CV**
+
+![Profil étudiant](captures/etudiant-profil.png)
+
+- **Recommandations**
+
+![Recommandations](captures/etudiant-recommandations.png)
+
+- **Détail d'une offre et candidature**
+
+![Détail d'une offre](captures/offre-detail.png)
+
+- **Suivi des candidatures**
+
+![Mes candidatures](captures/etudiant-candidatures.png)
+
+![Détail d'une candidature](captures/candidature-detail.png)
+
+## Espace entreprise
+
+- **Tableau de bord**
+
+![Tableau de bord entreprise](captures/entreprise-dashboard.png)
+
+- **Publication et gestion des offres**
+
+![Nouvelle offre](captures/entreprise-nouvelle-offre.png)
+
+![Gestion des offres](captures/entreprise-offres.png)
+
+- **Gestion des candidats**
+
+![Liste des candidats](captures/entreprise-candidats.png)
+
+![Détail d'un candidat](captures/entreprise-candidat-detail.png)
+
+## Messagerie
+
+![Messagerie](captures/messagerie.png)
+
+# Tests
+
+Les tests d'intégration utilisent le lanceur de tests de Node.js et Supertest :
 
 ```bash
 cd backend
 npm test
 ```
 
-Tests connect to the MongoDB instance in `MONGO_URI`, use the isolated `stagefinder_test` database, and drop it before and after the run. Do not point tests at production data.
+Ils utilisent la base isolée `stagefinder_test` du serveur défini dans `MONGO_URI`, et la suppriment avant et après l'exécution. N'utilisez pas un serveur de production.
 
-Test coverage includes registration and login, password privacy, skill canonicalization and unknown-skill rejection, profile updates, resume upload/validation/download/authorization, password changes, internship CRUD and filters, ownership checks, applications, duplicate prevention, status transitions, resume snapshots, messaging, unread counts, recommendations, and dashboards.
+![Résultat des tests](captures/tests.png)
 
-Frontend production build verification:
+Pour vérifier la compilation du frontend :
 
 ```bash
 cd frontend
 npm run build
 ```
-
-## Notes
-
-- The frontend stores the JWT in `localStorage` and attaches it through an Axios request interceptor.
-- A `401` from login or password-change endpoints does not clear an existing session; other `401` responses do.
-- Unread message counts refresh periodically in the layout and messaging page.
-- TanStack Table v9 is used through its legacy adapter in `frontend/src/components/ui/DataTable.jsx`.
-- Deleting an internship also deletes its applications by design.
