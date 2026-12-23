@@ -1,4 +1,3 @@
-import { ZodError } from "zod";
 import AppError from "../utils/AppError.js";
 
 const formatIssues = (error, source) =>
@@ -41,12 +40,4 @@ export const validateObjectId = (paramName = "id") => (req, _res, next) => {
   }
 
   return next();
-};
-
-export const zodErrorToAppError = (error) => {
-  if (error instanceof ZodError) {
-    return new AppError("Validation failed", 400, formatIssues(error, "body"));
-  }
-
-  return error;
 };

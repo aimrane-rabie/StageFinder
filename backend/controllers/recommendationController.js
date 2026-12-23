@@ -1,4 +1,3 @@
-import Internship from "../models/Internship.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { serializeInternship } from "../utils/serializeEntities.js";
 import { getStudentRecommendations } from "../services/recommendationService.js";

@@ -26,11 +26,3 @@ export const serializePublicUser = (user) => ({
   description: user.description || "",
   city: user.city || "",
 });
-
-export const serializeCompany = (user) => ({
-  id: user._id.toString(),
-  name: user.name,
-  companyName: user.companyName || user.name,
-  description: user.description || "",
-  city: user.city || "",
-});

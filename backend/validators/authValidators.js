@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  emailSchema,
-  objectIdSchema,
-  passwordSchema,
-  skillsSchema,
-} from "./commonValidators.js";
+import { emailSchema, passwordSchema, skillsSchema } from "./commonValidators.js";
 
 export const registerSchema = z
   .object({
@@ -58,7 +53,3 @@ export const changePasswordSchema = z
     message: "New password must be different from the current password",
     path: ["newPassword"],
   });
-
-export const userIdParamSchema = z.object({
-  id: objectIdSchema,
-});

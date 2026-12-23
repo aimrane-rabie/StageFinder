@@ -112,5 +112,3 @@ export const sendResume = async (res, resume) => {
   });
   stream.pipe(res);
 };
-
-export const isPdfSignature = hasPdfSignature;
